@@ -54,6 +54,7 @@
                         <th>VENTAS TOTALES</th>
                         <th>TARJETA SEGÚN ITPV</th>
                         <th>DEVOLUCIÓN EN TARJETA</th>
+                        <th>ITPV MENOS DEVOLUCION</th>
                         <th>TARJETA / MP</th>
                         <th>TRANSFER</th>
                         <th>TOTAL TARJETA REAL</th>
@@ -205,7 +206,7 @@
     
     let allTableRowsData = [];
     let currentFilteredAndRenderedRows = [];
-    const currentHeaderColCount = 24; // Fixed: always includes observation column
+    const currentHeaderColCount = 25; // Fixed: always includes observation column
     
     // Pagination variables
     let currentPage = 1;
@@ -222,12 +223,12 @@
     
     const columnsToAggregate = {
         'ventasTotales': 3, 'tarjetaSegunITPV': 4, 'devolucionTarjeta': 5,
-        'tarjetaKiwi': 6, 'transfer': 7, 'totalTarjetaReal': 8, 'efectivo': 9,
-        'devolucionEfectivo': 10, 'totalEfectivoReal': 11, 'ticketPromedio': 15,
-        'totalComisionKiwi': 16, 'totalSinComision': 17, 'totalIngresos': 18
+        'itpvMinusRefund': 6, 'tarjetaKiwi': 7, 'transfer': 8, 'totalTarjetaReal': 9, 'efectivo': 10,
+        'devolucionEfectivo': 11, 'totalEfectivoReal': 12, 'ticketPromedio': 16,
+        'totalComisionKiwi': 17, 'totalSinComision': 18, 'totalIngresos': 19
     };
     const currencyColumns = [
-        'ventasTotales', 'tarjetaSegunITPV', 'devolucionTarjeta', 'tarjetaKiwi',
+        'ventasTotales', 'tarjetaSegunITPV', 'devolucionTarjeta', 'itpvMinusRefund', 'tarjetaKiwi',
         'transfer', 'totalTarjetaReal', 'efectivo', 'devolucionEfectivo',
         'totalEfectivoReal', 'totalComisionKiwi', 'totalSinComision', 'totalIngresos'
     ];
@@ -239,13 +240,13 @@
         { col: 3, key: 'ventasTotales', api: 'sales_total', type: 'number' },
         { col: 4, key: 'tarjetaSegunITPV', api: 'card_itpv', type: 'number' },
         { col: 5, key: 'devolucionTarjeta', api: 'card_refund', type: 'number' },
-        { col: 6, key: 'tarjetaKiwi', api: 'card_kiwi', type: 'number' },
-        { col: 7, key: 'transfer', api: 'transfer_amt', type: 'number' },
-        { col: 9, key: 'efectivo', api: 'cash_amt', type: 'number' },
-        { col: 10, key: 'devolucionEfectivo', api: 'cash_refund', type: 'number' },
-        { col: 14, key: 'noPagos', api: 'payments_nbr', type: 'number', step: '1' },
-        { col: 16, key: 'totalComisionKiwi', api: 'kiwi_fee_total', type: 'number' },
-        { col: 19, key: 'notas', api: 'notes', type: 'text' }
+        { col: 7, key: 'tarjetaKiwi', api: 'card_kiwi', type: 'number' },
+        { col: 8, key: 'transfer', api: 'transfer_amt', type: 'number' },
+        { col: 10, key: 'efectivo', api: 'cash_amt', type: 'number' },
+        { col: 11, key: 'devolucionEfectivo', api: 'cash_refund', type: 'number' },
+        { col: 15, key: 'noPagos', api: 'payments_nbr', type: 'number', step: '1' },
+        { col: 17, key: 'totalComisionKiwi', api: 'kiwi_fee_total', type: 'number' },
+        { col: 20, key: 'notas', api: 'notes', type: 'text' }
     ];
 
     function parseNumber(value) {
@@ -337,6 +338,7 @@
                     ventasTotales: record.sales_total || 0,
                     tarjetaSegunITPV: record.card_itpv || 0,
                     devolucionTarjeta: record.card_refund || 0,
+                    itpvMinusRefund: record.itpv_minus_refund || 0,
                     tarjetaKiwi: record.card_kiwi || 0,
                     transfer: record.transfer_amt || 0,
                     totalTarjetaReal: record.card_total || 0,
@@ -382,6 +384,7 @@
             ventasTotales: data.reduce((sum, row) => sum + parseNumber(row.ventasTotales), 0),
             tarjetaSegunITPV: data.reduce((sum, row) => sum + parseNumber(row.tarjetaSegunITPV), 0),
             devolucionTarjeta: data.reduce((sum, row) => sum + parseNumber(row.devolucionTarjeta), 0),
+            itpvMinusRefund: data.reduce((sum, row) => sum + parseNumber(row.itpvMinusRefund), 0),
             tarjetaKiwi: data.reduce((sum, row) => sum + parseNumber(row.tarjetaKiwi), 0),
             transfer: data.reduce((sum, row) => sum + parseNumber(row.transfer), 0),
             totalTarjetaReal: data.reduce((sum, row) => sum + parseNumber(row.totalTarjetaReal), 0),
@@ -401,6 +404,7 @@
             ventasTotales: totals.ventasTotales / data.length,
             tarjetaSegunITPV: totals.tarjetaSegunITPV / data.length,
             devolucionTarjeta: totals.devolucionTarjeta / data.length,
+            itpvMinusRefund: totals.itpvMinusRefund / data.length,
             tarjetaKiwi: totals.tarjetaKiwi / data.length,
             transfer: totals.transfer / data.length,
             totalTarjetaReal: totals.totalTarjetaReal / data.length,
@@ -431,6 +435,7 @@
         appendCell(totalRow, formatCurrency(totals.ventasTotales));
         appendCell(totalRow, formatCurrency(totals.tarjetaSegunITPV));
         appendCell(totalRow, formatCurrency(totals.devolucionTarjeta));
+        appendCell(totalRow, formatCurrency(totals.itpvMinusRefund));
         appendCell(totalRow, formatCurrency(totals.tarjetaKiwi));
         appendCell(totalRow, formatCurrency(totals.transfer));
         appendCell(totalRow, formatCurrency(totals.totalTarjetaReal));
@@ -459,6 +464,7 @@
         appendCell(averageRow, formatCurrency(averages.ventasTotales));
         appendCell(averageRow, formatCurrency(averages.tarjetaSegunITPV));
         appendCell(averageRow, formatCurrency(averages.devolucionTarjeta));
+        appendCell(averageRow, formatCurrency(averages.itpvMinusRefund));
         appendCell(averageRow, formatCurrency(averages.tarjetaKiwi));
         appendCell(averageRow, formatCurrency(averages.transfer));
         appendCell(averageRow, formatCurrency(averages.totalTarjetaReal));
@@ -707,6 +713,7 @@
             appendCell(rowData.ventasTotales, false, true);
             appendCell(rowData.tarjetaSegunITPV, false, true);
             appendCell(rowData.devolucionTarjeta, false, true);
+            appendCell(rowData.itpvMinusRefund, false, true);
             appendCell(rowData.tarjetaKiwi, false, true);
             appendCell(rowData.transfer, false, true);
             appendCell(rowData.totalTarjetaReal, false, true);
@@ -918,5 +925,4 @@ newRow.insertCell().appendChild(RowInfo.createButton({ createUser: rowData.creat
     </script>
 </body>
 </html>
-
 
